@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriVision Device Compatibility</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:#F6F4EC;
+  --paper:#FFFFFE;
+  --ink:#1C2019;
+  --ink-soft:#54574C;
+  --ink-faint:#8B8D80;
+  --line:#DAD6C4;
+  --line-strong:#BDB89F;
+  --green:#2F5233;
+  --green-dark:#1E3A22;
+  --green-tint:#E4EBDC;
+  --amber:#A6650F;
+  --amber-tint:#F6E9D4;
+  --red:#8C3B2E;
+  --red-tint:#F3E1DA;
+  --exact:#1E5A34;
+  --exact-bg:#DEEBE0;
+  --proxy:#8A5A00;
+  --proxy-bg:#F2E4C4;
+  --unknown:#7A2E2E;
+  --unknown-bg:#F0DEDA;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;line-height:1.55;}
+.wrap{max-width:1080px;margin:0 auto;padding:2.5rem 1.5rem 5rem;}
+
+header.top{border-bottom:1px solid var(--line-strong);padding-bottom:1.75rem;margin-bottom:2rem;}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin:0 0 .6rem;}
+h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(28px,4vw,40px);margin:0 0 .5rem;color:var(--green-dark);}
+.sub{color:var(--ink-soft);max-width:62ch;font-size:15px;margin:0;}
+
+.legend{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.25rem;}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:3px;font-weight:500;}
+.tag.exact{background:var(--exact-bg);color:var(--exact);}
+.tag.proxy{background:var(--proxy-bg);color:var(--proxy);}
+.tag.unknown{background:var(--unknown-bg);color:var(--unknown);}
+
+section{margin-bottom:2.75rem;}
+h2{font-family:'Fraunces',serif;font-weight:500;font-size:22px;color:var(--green-dark);margin:0 0 .3rem;}
+h3{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:14px;margin:1.4rem 0 .5rem;color:var(--ink);}
+.section-note{color:var(--ink-soft);font-size:14px;margin:0 0 1.1rem;max-width:70ch;}
+
+.category-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+@media(max-width:680px){.category-cards{grid-template-columns:1fr;}}
+.cat-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.3rem;}
+.cat-card.hp{border-top:3px solid var(--green);}
+.cat-card.rc{border-top:3px solid var(--amber);}
+.cat-card h3{margin-top:0;font-size:15px;}
+.cat-card .arch{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);margin-bottom:.6rem;}
+.cat-card p{font-size:13.5px;color:var(--ink-soft);margin:.4rem 0;}
+.cat-card .count{font-family:'Fraunces',serif;font-size:30px;color:var(--green-dark);margin-right:6px;}
+.cat-card.rc .count{color:var(--amber);}
+
+details.evidence{background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-bottom:.6rem;}
+details.evidence summary{cursor:pointer;padding:.75rem 1rem;font-weight:500;font-size:13.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+details.evidence summary::-webkit-details-marker{display:none;}
+details.evidence summary::after{content:'+';font-family:'IBM Plex Mono',monospace;color:var(--ink-faint);font-size:16px;}
+details.evidence[open] summary::after{content:'\2212';}
+.ev-body{padding:0 1rem 1rem;font-size:13.5px;color:var(--ink-soft);}
+.ev-body p{margin:.5rem 0;}
+.ev-body .tag{margin-right:6px;}
+
+.controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;position:sticky;top:0;background:var(--bg);padding:.75rem 0;z-index:5;}
+#search{flex:1;min-width:180px;padding:.55rem .8rem;border:1px solid var(--line-strong);border-radius:6px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;background:var(--paper);color:var(--ink);}
+#search:focus{outline:2px solid var(--green);outline-offset:1px;}
+.filter-btn{font-family:'IBM Plex Mono',monospace;font-size:12px;padding:.5rem .9rem;border-radius:6px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink-soft);cursor:pointer;}
+.filter-btn.active{background:var(--green);border-color:var(--green);color:#fff;}
+.count-line{font-size:12.5px;color:var(--ink-faint);margin-bottom:.6rem;font-family:'IBM Plex Mono',monospace;}
+
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13.5px;}
+thead th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint);padding:.6rem .8rem;border-bottom:1px solid var(--line-strong);}
+tbody td{padding:.55rem .8rem;border-bottom:1px solid var(--line);vertical-align:top;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--bg);}
+.brand{color:var(--ink-faint);font-size:12px;}
+.model{font-weight:500;}
+.chip{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);}
+.badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:2px 7px;border-radius:3px;font-weight:500;white-space:nowrap;}
+.badge.hp{background:var(--green-tint);color:var(--green-dark);}
+.badge.rc{background:var(--amber-tint);color:var(--amber);}
+.empty{padding:2rem;text-align:center;color:var(--ink-faint);font-size:13.5px;}
+
+.flag-box{background:var(--red-tint);border:1px solid #D9BCB0;border-radius:8px;padding:1rem 1.2rem;font-size:13.5px;color:var(--ink);margin-top:1rem;}
+.flag-box strong{color:var(--red);}
+
+.watch-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;}
+@media(max-width:680px){.watch-grid{grid-template-columns:1fr;}}
+.watch-card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;}
+.watch-card .chip{display:block;margin-bottom:.3rem;font-size:13px;}
+.watch-card p{font-size:12.5px;color:var(--ink-soft);margin:.3rem 0 0;}
+
+.sources{font-size:12.5px;color:var(--ink-faint);border-top:1px solid var(--line);padding-top:1.25rem;}
+.sources p{margin:.3rem 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">AgriVision &middot; on-device deployment reference</p>
+  <h1>Smartphone compatibility for crop disease detection</h1>
+  <p class="sub">Which retail phone models can run the CNN+ViT hybrid backbone (TinyNeXt + lightweight ViT) versus the MobileNetV4-INT8 fallback, based on published NPU delegate support and measured latency data rather than estimates.</p>
+  <div class="legend">
+    <span class="tag exact">EXACT &mdash; measured, cited source</span>
+    <span class="tag proxy">PROXY &mdash; nearest available evidence, different device/model</span>
+    <span class="tag unknown">UNKNOWN &mdash; no public benchmark found</span>
+  </div>
+</header>
+
+<section>
+  <h2>Category evidence</h2>
+  <p class="section-note">Two deployment categories, matching the adaptive backbone in the AgriVision architecture. Each claim below is tagged by evidence quality &mdash; expand a panel for the full source and reasoning.</p>
+
+  <div class="category-cards">
+    <div class="cat-card hp">
+      <div class="count" id="hp-count">0</div><span style="font-size:13px;color:var(--ink-faint);">models</span>
+      <h3>High-performance tier</h3>
+      <p class="arch">TinyNeXt + lightweight ViT, adaptive fusion</p>
+      <p>Chipsets exposing a real NPU/DSP delegate (Hexagon HTP via QNN, MediaTek APU via NeuroPilot/Neuron) to TFLite/ONNX Runtime. Covers flagship through low-flagship/upper-mid silicon.</p>
+    </div>
+    <div class="cat-card rc">
+      <div class="count" id="rc-count">0</div><span style="font-size:13px;color:var(--ink-faint);">models</span>
+      <h3>Resource-constrained tier</h3>
+      <p class="arch">MobileNetV4-Hybrid, INT8 quantized</p>
+      <p>Chipsets with weak or no exposed NPU delegate, where inference falls back to CPU/XNNPACK. ViT-hybrid latency is not viable in real time here; the conv-only MobileNetV4 path is.</p>
+    </div>
+  </div>
+
+  <h3>High-performance tier &mdash; evidence</h3>
+  <details class="evidence">
+    <summary>Delegate / acceleration path <span class="tag exact">EXACT</span></summary>
+    <div class="ev-body">
+      <p>Qualcomm's QNN TFLite delegate routes ops to the Hexagon HTP; Qualcomm/Edge Impulse documentation states INT8 quantization is required for HTP acceleration (source: Qualcomm QNN docs; Edge Impulse QNN tutorial, 2026). MediaTek exposes its APU through the NeuroPilot/Neuron delegate, also NNAPI-compliant since the Helio P60 generation (AI-Benchmark 2018 survey, arXiv:1810.01109).</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>Latency &mdash; hybrid ViT model <span class="tag proxy">PROXY</span></summary>
+    <div class="ev-body">
+      <p>MobileViTv2-1.0: 1.1ms on iPhone 16 Neural Engine via CoreML, vs 138.8ms on an AMD EPYC 7742 server CPU, batch 16 (EfficientViM paper, arXiv:2411.15241). This is Apple silicon, not Snapdragon/MediaTek, and the "CPU" figure is a desktop server chip, not a mobile ARM core &mdash; treat this only as directional evidence that NPU acceleration matters by roughly two orders of magnitude, not as an exact Android number.</p>
+      <p>No public TFLite/QNN benchmark was found reporting MobileViTv2 or EfficientFormer latency specifically on Snapdragon 8-series or Dimensity 9000-series Hexagon/APU hardware. <span class="tag unknown">UNKNOWN</span> for exact ms figures on this hardware &mdash; recommend benchmarking your actual TinyNeXt+ViT model directly on 2-3 representative devices before finalizing the proposal's performance claims.</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>Latency &mdash; MobileNetV4 reference <span class="tag exact">EXACT</span></summary>
+    <div class="ev-body">
+      <p>MobileNetV4-Hybrid-Large: 87% ImageNet-1K top-1 accuracy at 3.8ms on a Pixel 8 EdgeTPU (Google, arXiv:2404.10518). EdgeTPU is a different accelerator class from Hexagon/APU, so this is exact for that specific hardware and a proxy for "any modern mobile NPU" more broadly.</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>TFLite/ONNX compatibility issue <span class="tag exact">EXACT</span></summary>
+    <div class="ev-body">
+      <p>Snapdragon 8s Gen 4 shows a broken or severely degraded FP16 transformer path: AI-Benchmark.com's July 2026 device ranking shows Poco F7 (SD8s Gen4) scoring 2644 on INT8 Transformer but only 50 on FP16 Transformer &mdash; a roughly 50x collapse not seen on Snapdragon 8 Gen 3 or 8 Elite devices in the same table. Design for INT8-only on this chipset family; do not assume FP16 fallback works.</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>RAM / concurrent model + RAG overhead <span class="tag unknown">UNKNOWN</span></summary>
+    <div class="ev-body">
+      <p>No published source was found benchmarking simultaneous vision-model + translation/RAG memory footprint on these specific chipsets. Reasoned estimate only (not a cited figure): a quantized CNN+ViT hybrid in the 15-40MB TFLite range plus a small on-device translation model and Android/iOS system overhead should fit comfortably in 6GB+ RAM devices; 4GB devices in this tier are a genuine open risk and should be tested directly, not assumed safe.</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>Sustained inference / thermal throttling <span class="tag proxy">PROXY</span></summary>
+    <div class="ev-body">
+      <p>No vision-inference-specific sustained-throughput study was found for this tier. Nearest proxy: general CPU/GPU stress-test stability figures from Beebom chipset benchmarks (e.g. Snapdragon 6 Gen 4 sustains ~85% of peak performance over a 15-minute stress test; Dimensity 6400 sustains ~88%). These are gaming/CPU workloads, not camera-triggered vision inference bursts, so treat as directional only.</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>Battery cost <span class="tag unknown">UNKNOWN</span></summary>
+    <div class="ev-body">
+      <p>No source reporting battery drain per 100 inferences was found for any tier. Power-efficiency proxy: Google's Hexagon TFLite delegate blog post reports DSP inference is both faster and more power-efficient than CPU for quantized MobileNet/Inception-class models, without giving a mAh figure (TensorFlow blog, 2019). Recommend on-device power profiling (Android Batterystats/Battery Historian) as part of your own testing rather than citing an assumed number.</p>
+    </div>
+  </details>
+
+  <h3>Resource-constrained tier &mdash; evidence</h3>
+  <details class="evidence">
+    <summary>Delegate / acceleration path <span class="tag exact">EXACT</span></summary>
+    <div class="ev-body">
+      <p>Helio G99's onboard AI accelerator is rated at approximately 1.0 TOPS (cpu-monkey.com chipset database), roughly 1-2 orders of magnitude below flagship NPUs (30-45+ TOPS class). Snapdragon 4 Gen 2 has a Hexagon block present, but no public documentation confirms full QNN/HTP delegate parity with the flagship-tier path at this price point &mdash; <span class="tag unknown">UNKNOWN</span> whether the same INT8 HTP acceleration route applies here; assume CPU/XNNPACK fallback as the safe design baseline.</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>Latency &mdash; MobileNetV4-Small (conv-only) <span class="tag proxy">PROXY</span></summary>
+    <div class="ev-body">
+      <p>No public TFLite benchmark of MobileNetV4-Small specifically on Helio G99/Snapdragon 4 Gen 2/Dimensity 6300 was found. Nearest proxy: the original MobileNetV3 paper's single-large-core TFLite CPU benchmarks on Pixel-class ARM cores (arXiv:1905.02244), which show sub-30ms latency for comparably-sized conv nets on similar-generation ARM CPUs. MobileNetV4 is architecturally more efficient than V3 at equivalent accuracy, so this is a conservative (pessimistic) proxy, not an exact figure &mdash; benchmark directly before finalizing.</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>Why the ViT-hybrid path is excluded here <span class="tag proxy">PROXY</span></summary>
+    <div class="ev-body">
+      <p>Google's TFLite Hexagon delegate blog reports 3-25x speedups for quantized MobileNet/Inception-class models when the Hexagon DSP delegate is available versus CPU-only (TensorFlow blog, 2019); the 2018 AI-Benchmark academic survey separately reports a Kirin NPU delivering 7-21x speedup over CPU for float models (arXiv:1810.01109, different vendor, used as directional proxy). Given Helio G99-class chips have effectively no comparable accelerator, a transformer-containing hybrid model would fall entirely to CPU, and the *scale* of the NPU/CPU gap seen elsewhere (proxied above at roughly 100x for MobileViTv2 on Apple silicon) makes real-time hybrid inference implausible on this tier, even though no exact ms figure exists for this specific model/chipset pairing.</p>
+    </div>
+  </details>
+  <details class="evidence">
+    <summary>TFLite/ONNX compatibility issues <span class="tag unknown">UNKNOWN</span></summary>
+    <div class="ev-body">
+      <p>No chipset-specific TFLite/ONNX Runtime bug reports were found for Helio G99, Snapdragon 4 Gen 2, or Dimensity 6300 in this search. Given the lack of a dedicated NPU delegate, the main practical risk is OEM Android skin memory management (aggressive background app killing on 4GB RAM variants), not a delegate/runtime bug &mdash; this is inference on our part, not a cited finding.</p>
+    </div>
+  </details>
+
+  <div class="flag-box">
+    <strong>2026 chipset watch &mdash; not yet reflected in the tier assumptions above:</strong> Qualcomm and MediaTek released several new budget/mid SoCs through late 2025/2026 that are starting to appear in sub-&#8377;20,000 India phones. Public AI-inference benchmark data for these is sparse; the notes below are chipset-tier positioning (CPU/GPU benchmark-based), not vision-inference-specific.
+  </div>
+  <div class="watch-grid" style="margin-top:.9rem;">
+    <div class="watch-card"><span class="chip">Snapdragon 6 Gen 4</span><p>4nm, Adreno GPU, ~85% sustained CPU stability on 15-min stress test (Beebom). Provisionally value-mid/resource-constrained tier. No vision AI benchmark found.</p></div>
+    <div class="watch-card"><span class="chip">Snapdragon 6s Gen 4</span><p>4nm, marketed with on-device NPU for voice/camera AI features (Qualcomm product page). Provisionally resource-constrained tier pending real INT8/FP16 delegate benchmarks.</p></div>
+    <div class="watch-card"><span class="chip">Dimensity 6400</span><p>6nm, notably weaker than Snapdragon 6/6s Gen 4 in CPU/GPU benchmarks (Beebom head-to-head). Provisionally resource-constrained, likely nearer the Helio G99/Dimensity 6300 end.</p></div>
+    <div class="watch-card"><span class="chip">Snapdragon 4 Gen 4 / Gen 5</span><p>Entry 5G tier, hardware-level multi-frame noise reduction added over Gen 3 (Beebom). Resource-constrained tier by chipset class; no AI-inference benchmark found.</p></div>
+    <div class="watch-card"><span class="chip">Snapdragon 6 Gen 5</span><p>Announced 2026, 4nm, mid-range positioning per Qualcomm's India launch event coverage (Smartprix). Too new for public benchmark data &mdash; unknown tier fit.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Device compatibility list</h2>
+  <p class="section-note">Search or filter by category. Chipset-to-model mapping reflects July 2026 retail listings and shifts monthly &mdash; re-verify against GSMArena/91mobiles/Smartprix before final submission.</p>
+
+  <div class="controls">
+    <input id="search" type="text" placeholder="Search brand, model, or chipset&hellip;">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="hp">High-performance</button>
+    <button class="filter-btn" data-filter="rc">Resource-constrained</button>
+  </div>
+  <p class="count-line" id="count-line"></p>
+  <table>
+    <thead><tr><th style="width:16%">Brand</th><th style="width:34%">Model</th><th style="width:26%">Chipset</th><th style="width:24%">Category</th></tr></thead>
+    <tbody id="table-body"></tbody>
+  </table>
+  <div class="empty" id="empty-state" style="display:none;">No matches. Try a different search term.</div>
+</section>
+
+<section>
+  <h2>Below minimum &mdash; not classified in either category</h2>
+  <p class="section-note">Sub-&#8377;8,000 devices on Unisoc SC9863A-class, Helio A22/G36, or Snapdragon 439/450/680-class silicon have no exposed NPU delegate and weak Cortex-A53-class CPUs. No public benchmark supports real-time inference for either architecture on this hardware &mdash; recommend excluding this segment from on-device claims and routing it to a server-assisted mode instead, if reached at all.</p>
+</section>
+
+<div class="sources">
+  <p><strong>Sources:</strong> MobileNetV4 &mdash; Google, arXiv:2404.10518. MobileViTv2/EfficientViM latency &mdash; arXiv:2411.15241. MobileNetV3 CPU benchmarks &mdash; arXiv:1905.02244. AI-Benchmark chipset survey &mdash; arXiv:1810.01109. TFLite Hexagon delegate &mdash; TensorFlow blog, 2019. Qualcomm QNN TFLite delegate docs &mdash; Qualcomm/Edge Impulse, 2026. AI-Benchmark.com device rankings, July 2026 snapshot. Chipset/device listings &mdash; 91mobiles, Smartprix, PhonesData, NanoReview, Beebom, Epey, cpu-monkey.com (July 2026).</p>
+</div>
+
+</div>
+
+<script>
+const DATA = [
+["Samsung","Galaxy S25 Ultra","Snapdragon 8 Elite Gen 5","hp"],
+["Samsung","Galaxy S25+","Snapdragon 8 Elite Gen 5","hp"],
+["Samsung","Galaxy S25","Snapdragon 8 Elite Gen 5","hp"],
+["Samsung","Galaxy S25 Edge","Snapdragon 8 Elite Gen 5","hp"],
+["Xiaomi","Xiaomi 15 Ultra","Snapdragon 8 Elite","hp"],
+["Xiaomi","Xiaomi 15 Pro","Snapdragon 8 Elite","hp"],
+["Xiaomi","Xiaomi 15","Snapdragon 8 Elite","hp"],
+["Honor","Magic8 Pro","Snapdragon 8 Elite Gen 5","hp"],
+["Honor","Magic7 Pro","Snapdragon 8 Elite","hp"],
+["vivo","X300 Pro","Dimensity 9500","hp"],
+["vivo","X300","Dimensity 9500","hp"],
+["vivo","X200 Ultra","Snapdragon 8 Elite","hp"],
+["vivo","iQOO 13","Snapdragon 8 Elite","hp"],
+["Oppo","Find X9 Pro","Dimensity 9500","hp"],
+["Oppo","Find X9","Dimensity 9500","hp"],
+["Oppo","Find X8 Ultra","Snapdragon 8 Elite","hp"],
+["Oppo","Find X8s","Dimensity 9400+","hp"],
+["Oppo","Find X8s+","Dimensity 9400+","hp"],
+["Oppo","Find X8","Dimensity 9400","hp"],
+["Oppo","Find N5","Snapdragon 8 Elite","hp"],
+["OnePlus","13s","Snapdragon 8 Elite","hp"],
+["OnePlus","13","Snapdragon 8 Elite","hp"],
+["Motorola","Razr 60 Ultra","Snapdragon 8 Elite","hp"],
+["realme","GT 7 Pro","Snapdragon 8 Elite","hp"],
+["Poco","F7 Ultra","Snapdragon 8 Elite","hp"],
+["Asus","ROG Phone 9","Snapdragon 8 Elite Gen 5","hp"],
+["ZTE","nubia Red Magic 10 Pro","Snapdragon 8 Elite","hp"],
+["Samsung","Galaxy S24 Ultra","Snapdragon 8 Gen 3","hp"],
+["Samsung","Galaxy S24+","Snapdragon 8 Gen 3","hp"],
+["Samsung","Galaxy S24","Snapdragon 8 Gen 3","hp"],
+["Samsung","Galaxy Z Fold6","Snapdragon 8 Gen 3","hp"],
+["Samsung","Galaxy Z Flip6","Snapdragon 8 Gen 3","hp"],
+["Samsung","Galaxy Tab S9","Snapdragon 8 Gen 2","hp"],
+["Samsung","Galaxy S23 Ultra","Snapdragon 8 Gen 2","hp"],
+["Samsung","Galaxy S23+","Snapdragon 8 Gen 2","hp"],
+["Samsung","Galaxy S23","Snapdragon 8 Gen 2","hp"],
+["Xiaomi","Xiaomi 14","Snapdragon 8 Gen 3","hp"],
+["Xiaomi","Xiaomi 14 Ultra","Snapdragon 8 Gen 3","hp"],
+["Xiaomi","Xiaomi 14 Pro","Snapdragon 8 Gen 3","hp"],
+["Xiaomi","Xiaomi 14T Pro","Dimensity 9300+","hp"],
+["Xiaomi","Xiaomi 13 Pro","Snapdragon 8 Gen 2","hp"],
+["Xiaomi","Xiaomi 13 Ultra","Snapdragon 8 Gen 2","hp"],
+["Xiaomi","Xiaomi 13","Snapdragon 8 Gen 2","hp"],
+["Xiaomi","Redmi K70 Ultra","Dimensity 9300+","hp"],
+["Xiaomi","Pad 6S Pro","Snapdragon 8 Gen 2","hp"],
+["Poco","F7 Pro","Snapdragon 8 Gen 3","hp"],
+["Poco","F6 Pro","Snapdragon 8 Gen 2","hp"],
+["realme","GT 6","Snapdragon 8 Gen 3","hp"],
+["realme","GT 7","Dimensity 9400e","hp"],
+["realme","Neo7","Dimensity 9300+","hp"],
+["vivo","iQOO Neo10 (8 Gen3)","Snapdragon 8 Gen 3","hp"],
+["vivo","iQOO 12","Snapdragon 8 Gen 3","hp"],
+["vivo","X100 Pro","Dimensity 9300","hp"],
+["vivo","X100","Dimensity 9300","hp"],
+["vivo","iQOO Neo9S Pro","Dimensity 9300+","hp"],
+["vivo","iQOO Neo9 Pro","Dimensity 9300","hp"],
+["vivo","X90 Pro+","Snapdragon 8 Gen 2","hp"],
+["OnePlus","12","Snapdragon 8 Gen 3","hp"],
+["OnePlus","12R","Snapdragon 8 Gen 2","hp"],
+["OnePlus","11","Snapdragon 8 Gen 2","hp"],
+["Oppo","Find X7","Dimensity 9300","hp"],
+["Sony","Xperia 1 VI","Snapdragon 8 Gen 3","hp"],
+["Sony","Xperia 1 V","Snapdragon 8 Gen 2","hp"],
+["Sony","Xperia 5 V","Snapdragon 8 Gen 2","hp"],
+["Honor","Magic6 Pro","Snapdragon 8 Gen 3","hp"],
+["Honor","Magic5 Pro","Snapdragon 8 Gen 2","hp"],
+["Honor","400 Pro","Snapdragon 8 Gen 3","hp"],
+["Honor","300 Pro","Snapdragon 8 Gen 3","hp"],
+["ZTE","nubia RedMagic Nova","Snapdragon 8 Gen 3","hp"],
+["ZTE","nubia RedMagic 10 Air","Snapdragon 8 Gen 3","hp"],
+["ZTE","nubia RedMagic 9 Pro","Snapdragon 8 Gen 3","hp"],
+["Motorola","Edge 40 Pro","Snapdragon 8 Gen 2","hp"],
+["Asus","ROG Phone 8","Snapdragon 8 Gen 3","hp"],
+["Asus","Zenfone 11 Ultra","Snapdragon 8 Gen 3","hp"],
+["Poco","F7","Snapdragon 8s Gen 4","hp"],
+["Poco","X7 Pro","Dimensity 8400 Ultra","hp"],
+["Xiaomi","Redmi Turbo 4 Pro","Snapdragon 8s Gen 4","hp"],
+["Xiaomi","Redmi Turbo 4","Dimensity 8400 Ultra","hp"],
+["Xiaomi","Pad 7","Snapdragon 7+ Gen 3","hp"],
+["realme","GT 7T","Dimensity 8400 Max","hp"],
+["realme","Neo7 SE","Dimensity 8400 Max","hp"],
+["realme","P3 Ultra","Dimensity 8300 Ultra","hp"],
+["realme","GT 6T","Snapdragon 7+ Gen 3","hp"],
+["vivo","iQOO Neo10 (8s Gen4)","Snapdragon 8s Gen 4","hp"],
+["OnePlus","Nord 4","Snapdragon 7+ Gen 3","hp"],
+["OnePlus","Ace 3V","Snapdragon 7+ Gen 3","hp"],
+["Motorola","Edge 50 Pro","Snapdragon 7 Gen 3","rc"],
+["Honor","100","Snapdragon 7 Gen 3","rc"],
+["Honor","200","Snapdragon 7 Gen 3","rc"],
+["vivo","iQOO Z9","Snapdragon 7 Gen 3","rc"],
+["vivo","V30","Snapdragon 7 Gen 3","rc"],
+["vivo","T3 Pro","Snapdragon 7 Gen 3","rc"],
+["vivo","V50","Snapdragon 7 Gen 3","rc"],
+["vivo","T4","Snapdragon 7s Gen 3","rc"],
+["vivo","iQOO Z10","Snapdragon 7s Gen 3","rc"],
+["vivo","S18","Snapdragon 7 Gen 3","rc"],
+["realme","14 Pro+","Snapdragon 7s Gen 3","rc"],
+["realme","14 5G","Snapdragon 6 Gen 4","rc"],
+["Samsung","Galaxy XCover7 Pro","Snapdragon 7s Gen 3","rc"],
+["Xiaomi","Redmi Note 14 Pro+ 5G","Snapdragon 7s Gen 3","rc"],
+["Xiaomi","Redmi Note 13 Pro+","Dimensity 7200 Ultra","rc"],
+["Nothing","Phone (3a)","Snapdragon 7s Gen 3","rc"],
+["Nothing","Phone (3a) Pro","Snapdragon 7s Gen 3","rc"],
+["Oppo","K13","Snapdragon 6 Gen 4","rc"],
+["Samsung","Galaxy A15 4G","Helio G99","rc"],
+["Samsung","Galaxy A24","Helio G99","rc"],
+["Samsung","Galaxy F07","Helio G99","rc"],
+["Samsung","Galaxy A07","Helio G99","rc"],
+["Samsung","Galaxy M07 4G","Helio G99","rc"],
+["Samsung","Galaxy A05","Snapdragon 4 Gen 2","rc"],
+["Samsung","Galaxy A06","Snapdragon 4 Gen 2","rc"],
+["Samsung","Galaxy F70e","Dimensity 6300","rc"],
+["Samsung","Galaxy M06","Dimensity 6300","rc"],
+["Samsung","Galaxy M16","Dimensity 6300","rc"],
+["Samsung","Galaxy M17e","Dimensity 6300","rc"],
+["Samsung","Galaxy A07 5G","Dimensity 6300","rc"],
+["Redmi","11 Prime 4G","Helio G99","rc"],
+["Redmi","13C 4G","Helio G99","rc"],
+["Redmi","Note 13 Pro 4G","Helio G99","rc"],
+["Redmi","14C 5G","Snapdragon 4 Gen 2","rc"],
+["Redmi","13 5G","Snapdragon 4 Gen 2","rc"],
+["Redmi","12 5G","Snapdragon 4 Gen 2","rc"],
+["Redmi","15C 5G","Dimensity 6300","rc"],
+["Poco","M5","Helio G99","rc"],
+["Poco","M6 Pro","Helio G99","rc"],
+["Poco","M6 Plus 5G","Snapdragon 4 Gen 2","rc"],
+["Poco","M7 5G","Snapdragon 4 Gen 2","rc"],
+["realme","10 4G","Helio G99","rc"],
+["realme","P4R 5G","Dimensity 6300","rc"],
+["realme","16T 5G","Dimensity 6300","rc"],
+["realme","C100 5G","Dimensity 6300","rc"],
+["realme","Narzo 90x","Dimensity 6300","rc"],
+["Motorola","Moto G72","Helio G99","rc"],
+["Motorola","Moto G24 Power","Helio G99","rc"],
+["Motorola","Moto G71 5G","Helio G99","rc"],
+["Motorola","Moto G67","Dimensity 6300","rc"],
+["Motorola","Moto G47 5G","Dimensity 6300","rc"],
+["Infinix","Note 30","Helio G99","rc"],
+["Infinix","Note 30 Pro","Helio G99","rc"],
+["Infinix","Zero 20","Helio G99","rc"],
+["Infinix","Note 40X 5G","Dimensity 6300","rc"],
+["Tecno","Pova 4","Helio G99","rc"],
+["Tecno","Pova 4 Pro","Helio G99","rc"],
+["Tecno","Camon 20 Pro","Helio G99","rc"],
+["vivo","V25e","Helio G99","rc"],
+["vivo","V27e","Helio G99","rc"],
+["vivo","Y31 5G","Snapdragon 4 Gen 2","rc"],
+["vivo","Y400","Snapdragon 4 Gen 2","rc"],
+["vivo","Y39 5G","Snapdragon 4 Gen 2","rc"],
+["Oppo","Reno 8T 4G","Helio G99","rc"],
+["Oppo","K14x 5G","Dimensity 6300","rc"],
+["Oppo","K14 5G","Dimensity 6300","rc"],
+["Oppo","A6t 5G","Dimensity 6300","rc"],
+["Oppo","A6 5G","Dimensity 6300","rc"],
+["Oppo","A6 Pro","Dimensity 6300","rc"],
+["Oppo","A6s 5G","Dimensity 6300","rc"],
+["Honor","X6d 5G","Dimensity 6300","rc"]
+];
+
+const tbody = document.getElementById('table-body');
+const searchInput = document.getElementById('search');
+const filterBtns = document.querySelectorAll('.filter-btn');
+const countLine = document.getElementById('count-line');
+const emptyState = document.getElementById('empty-state');
+let activeFilter = 'all';
+
+function render(){
+  const q = searchInput.value.trim().toLowerCase();
+  const rows = DATA.filter(r=>{
+    const matchesFilter = activeFilter==='all' || r[3]===activeFilter;
+    const matchesSearch = !q || (r[0]+' '+r[1]+' '+r[2]).toLowerCase().includes(q);
+    return matchesFilter && matchesSearch;
+  });
+  tbody.innerHTML = rows.map(r=>`<tr><td class="brand">${r[0]}</td><td class="model">${r[1]}</td><td class="chip">${r[2]}</td><td><span class="badge ${r[3]}">${r[3]==='hp'?'High-performance':'Resource-constrained'}</span></td></tr>`).join('');
+  countLine.textContent = rows.length + ' of ' + DATA.length + ' models shown';
+  emptyState.style.display = rows.length===0 ? 'block':'none';
+}
+
+searchInput.addEventListener('input', render);
+filterBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    filterBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById('hp-count').textContent = DATA.filter(r=>r[3]==='hp').length;
+document.getElementById('rc-count').textContent = DATA.filter(r=>r[3]==='rc').length;
+render();
+</script>
+</body>
+</html>
